@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>O Robô Lógico - Letramento Computacional</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8;
+            color: #333;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 { color: #2c3e50; }
+        p { font-size: 1.1em; color: #555; max-width: 600px; margin: 0 auto 20px auto; }
+
+        #game-board {
+            display: grid;
+            grid-template-columns: repeat(5, 60px);
+            grid-template-rows: repeat(5, 60px);
+            gap: 5px;
+            justify-content: center;
+            margin: 20px auto;
+            background-color: #bdc3c7;
+            padding: 10px;
+            border-radius: 10px;
+            width: fit-content;
+        }
+
+        .cell {
+            width: 60px;
+            height: 60px;
+            background-color: #ecf0f1;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            transition: background-color 0.3s;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            width: 60px;
+            height: 60px;
+            font-size: 1.5em;
+            cursor: pointer;
+            box-shadow: 0 4px #2980b9;
+            transition: all 0.1s;
+        }
+
+        .btn:active {
+            box-shadow: 0 0 #2980b9;
+            transform: translateY(4px);
+        }
+
+        .btn-action {
+            width: auto;
+            padding: 0 20px;
+            font-size: 1em;
+            font-weight: bold;
+        }
+
+        .btn-play { background-color: #2ecc71; box-shadow: 0 4px #27ae60; }
+        .btn-play:active { box-shadow: 0 0 #27ae60; }
+        
+        .btn-reset { background-color: #e74c3c; box-shadow: 0 4px #c0392b; }
+        .btn-reset:active { box-shadow: 0 0 #c0392b; }
+
+        #command-list {
+            min-height: 40px;
+            background-color: #fff;
+            border: 2px dashed #bdc3c7;
+            border-radius: 8px;
+            margin: 20px auto;
+            padding: 10px;
+            width: 320px;
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            font-size: 1.5em;
+        }
+
+        #message {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-top: 20px;
+            min-height: 1.5em;
+        }
+        .success { color: #27ae60; }
+        .error { color: #c0392b; }
+
+        @media (max-width: 400px) {
+            #game-board {
+                grid-template-columns: repeat(5, 50px);
+                grid-template-rows: repeat(5, 50px);
+            }
+            .cell { width: 50px; height: 50px; font-size: 1.5em; }
+            .btn { width: 50px; height: 50px; font-size: 1.2em; }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🤖 O Robô Lógico 🏫</h1>
+    <p>Ajude o robô a chegar na escola! Monte a sequência de comandos e clique em "EXECUTAR". Cuidado com a árvore!</p>
+
+    <div id="game-board"></div>
+
+    <div class="controls">
+        <button class="btn" onclick="addCommand('UP')" aria-label="Mover para cima">⬆️</button>
+        <button class="btn" onclick="addCommand('DOWN')" aria-label="Mover para baixo">⬇️</button>
+        <button class="btn" onclick="addCommand('LEFT')" aria-label="Mover para esquerda">⬅️</button>
+        <button class="btn" onclick="addCommand('RIGHT')" aria-label="Mover para direita">➡️</button>
+    </div>
+
+    <p>Sequência de Comandos (Algoritmo):</p>
+    <div id="command-list"></div>
+
+    <div class="controls">
+        <button class="btn btn-action btn-play" onclick="executeCommands()">▶️ EXECUTAR</button>
+        <button class="btn btn-action btn-reset" onclick="resetGame()">🔄 LIMPAR</button>
+    </div>
+
+    <div id="message"></div>
+
+    <script>
+        // CONFIGURAÇÃO DO JOGO
+        const gridSize = 5;
+        let robotPos = { x: 0, y: 0 };
+        const targetPos = { x: 4, y: 4 };
+        const obstaclePos = { x: 2, y: 2 };
+        let commands = [];
+        let isExecuting = false;
+
+        // Mapeamento de comandos para emojis visuais
+        const commandEmojis = {
+            'UP': '⬆️',
+            'DOWN': '⬇️',
+            'LEFT': '⬅️',
+            'RIGHT': '➡️'
+        };
+
+        // RENDERIZA O TABULEIRO
+        function renderBoard() {
+            const board = document.getElementById('game-board');
+            board.innerHTML = '';
+            
+            for (let y = 0; y < gridSize; y++) {
+                for (let x = 0; x < gridSize; x++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    
+                    if (x === robotPos.x && y === robotPos.y) {
+                        cell.textContent = '🤖';
+                        cell.style.backgroundColor = '#d4e6f1';
+                    }
+                    else if (x === targetPos.x && y === targetPos.y) {
+                        cell.textContent = '🏫';
+                        cell.style.backgroundColor = '#d5f5e3';
+                    }
+                    else if (x === obstaclePos.x && y === obstaclePos.y) {
+                        cell.textContent = '🌳';
+                    }
+                    
+                    board.appendChild(cell);
+                }
+            }
+        }
+
+        // ADICIONA COMANDO À FILA
+        
+        function addCommand(dir) {
+            if (isExecuting || commands.length >= 15) return;
+            commands.push(dir);
+            updateCommandList();
+        }
+
+        // ATUALIZA A VISUALIZAÇÃO DOS COMANDOS
+        
+        function updateCommandList() {
+            const commandList = document.getElementById('command-list');
+            commandList.innerHTML = '';
+            commands.forEach((cmd, index) => {
+                const span = document.createElement('span');
+                span.textContent = commandEmojis[cmd];
+                commandList.appendChild(span);
+            });
+        }
+
+        // EXECUTA O ALGORITMO PASSO A PASSO
+        
+        async function executeCommands() {
+            if (commands.length === 0 || isExecuting) return;
+            isExecuting = true;
+            document.getElementById('message').textContent = 'Executando...';
+            document.getElementById('message').className = '';
+
+            const startPos = { ...robotPos };
+
+            for (let i = 0; i < commands.length; i++) {
+                await new Promise(r => setTimeout(r, 600));
+                
+                const cmd = commands[i];
+                let newX = robotPos.x;
+                let newY = robotPos.y;
+
+                if (cmd === 'UP') newY--;
+                else if (cmd === 'DOWN') newY++;
+                else if (cmd === 'LEFT') newX--;
+                else if (cmd === 'RIGHT') newX++;
+
+                if (newX < 0 || newX >= gridSize || newY < 0 || newY >= gridSize) {
+                    showMessage('Ops! O robô bateu na parede. Tente de novo!', 'error');
+                    robotPos = startPos;
+                    renderBoard();
+                    isExecuting = false;
+                    return;
+                }
+                if (newX === obstaclePos.x && newY === obstaclePos.y) {
+                    showMessage('Ops! O robô bateu na árvore. Tente de novo!', 'error');
+                    robotPos = startPos;
+                    renderBoard();
+                    isExecuting = false;
+                    return;
+                }
+
+                robotPos = { x: newX, y: newY };
+                renderBoard();
+            }
+
+            if (robotPos.x === targetPos.x && robotPos.y === targetPos.y) {
+                showMessage('🎉 Parabéns! O robô chegou à escola!', 'success');
+            } else {
+                showMessage('O robô parou, mas não chegou na escola. Tente de novo!', 'error');
+                robotPos = startPos;
+                renderBoard();
+            }
+            isExecuting = false;
+        }
+
+        // MENSAGENS DE FEEDBACK
+        
+        function showMessage(text, type) {
+            const msgEl = document.getElementById('message');
+            msgEl.textContent = text;
+            msgEl.className = type;
+        }
+
+        // RESETA O JOGO
+        
+        function resetGame() {
+            robotPos = { x: 0, y: 0 };
+            commands = [];
+            isExecuting = false;
+            updateCommandList();
+            renderBoard();
+            document.getElementById('message').textContent = '';
+        }
+
+        // INICIALIZA O JOGO
+        
+        window.onload = function() {
+            renderBoard();
+        };
+    </script>
+</body>
+</html>
