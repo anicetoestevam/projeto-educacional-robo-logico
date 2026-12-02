@@ -32,13 +32,14 @@ O desenvolvimento não se limitou apenas à codificação do HTML. O projeto foi
 
 ```text
 projeto-educacional-robo-logico/
-├── README.md                             
 ├── IHC-Engenharia-Software/                                
-│   ├── jogo.html  │   
-│   ├── index.html
-│   ├── style.css
-│   ├── script.js        
 │   ├── Interação Humano-Computador e Engenharia de Software.pdf
+│   ├── index.html
+│   ├── jogo.html   
+│   ├── script.js        
+│   ├── style.css
+├── README.md                             
+
 
 ```
 ---
