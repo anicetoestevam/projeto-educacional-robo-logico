@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Robô Lógico - Letramento Computacional</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>🤖 Robô Lógico 🏫</h1>
+        <p>Ajude o robô a chegar na escola! Monte a sequência de comandos e clique em "EXECUTAR". Cuidado com a árvore!</p>
+    </header>
+
+    <main>
+        <div id="game-board"></div>
+
+        <div class="controls">
+            <button class="btn" onclick="addCommand('⬆️')" aria-label="Mover para cima">⬆️</button>
+            <button class="btn" onclick="addCommand('⬇️')" aria-label="Mover para baixo">⬇️</button>
+            <button class="btn" onclick="addCommand('⬅️')" aria-label="Mover para esquerda">⬅️</button>
+            <button class="btn" onclick="addCommand('➡️')" aria-label="Mover para direita">➡️</button>
+        </div>
+
+        <p>Sequência de Comandos (Algoritmo):</p>
+        <div id="command-list"></div>
+
+        <div class="controls">
+            <button class="btn btn-action btn-play" onclick="executeCommands()">▶️ EXECUTAR</button>
+            <button class="btn btn-action btn-reset" onclick="resetGame()">🔄 LIMPAR</button>
+        </div>
+
+        <div id="message"></div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
